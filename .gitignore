@@ -1,0 +1,10 @@
+.*
+!.gitignore
+!.python-version
+!.gitkeep
+__pycache__/
+data/
+*.csv
+*.parquet
+*.duckdb
+init.sql
