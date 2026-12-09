@@ -2,8 +2,8 @@
 
 ## Authors
 
-- NOM1 Prénom1
-- NOM2 Prénom2
+- MACE VIOT Pierre
+- SCHUTTIG Louis
 
 ## Prerequisites
 
