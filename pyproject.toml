@@ -1,7 +1,7 @@
 [project]
-name = "tgv-punctuality"
+name = "delinquance-france"
 version = "0.1.0"
-description = "End-to-end analysis of TGV punctuality with the SNCF open data"
+description = "Recorded crime in French departments 2016-2025, SSMSI open data"
 readme = "README.md"
 authors = [
     { name = "PierreMaceViotece", email = "148911913+PierreMaceViotece@users.noreply.github.com" }
@@ -10,8 +10,11 @@ requires-python = ">=3.13"
 dependencies = []
 
 [project.scripts]
-dataset-download = "tgv_punctuality.download:main"
+dataset-download = "delinquance.download:main"
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "delinquance"
