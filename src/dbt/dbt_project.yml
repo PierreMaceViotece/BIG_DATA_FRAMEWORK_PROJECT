@@ -1,0 +1,23 @@
+name: delinquance
+version: "1.0.0"
+profile: delinquance
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - target
+  - dbt_packages
+  - logs
+
+models:
+  delinquance:
+    # Silver and gold models are written as Parquet files on S3 (dbt-duckdb external
+    # materialization), the location is set in each model with the data_location macro.
+    silver:
+      +materialized: external
+      +schema: silver
+    gold:
+      +materialized: external
+      +schema: gold

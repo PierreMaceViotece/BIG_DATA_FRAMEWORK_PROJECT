@@ -4,10 +4,14 @@ version = "0.1.0"
 description = "Recorded crime in French departments 2016-2025, SSMSI open data"
 readme = "README.md"
 authors = [
-    { name = "PierreMaceViotece", email = "148911913+PierreMaceViotece@users.noreply.github.com" }
+    { name = "PierreMaceViotece", email = "148911913+PierreMaceViotece@users.noreply.github.com" },
+    { name = "Louis-STG", email = "150247046+Louis-STG@users.noreply.github.com" },
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "dbt-duckdb>=1.11.1",
+    "duckdb>=2.0.1",
+]
 
 [project.scripts]
 dataset-download = "delinquance.download:main"

@@ -1,0 +1,11 @@
+# No credential here: on Onyxia, DuckDB reads S3 with the persistent secret
+# s3_onyxia_connection (see README).
+delinquance:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: delinquance.duckdb
+      threads: 4
+      settings:
+        TimeZone: UTC

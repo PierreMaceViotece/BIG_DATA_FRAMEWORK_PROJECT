@@ -1,0 +1,14 @@
+sources:
+  - name: bronze
+    description: >
+      Raw SSMSI files uploaded unchanged by the ingest-bronze Kubernetes Job. Every value is
+      a quoted string, the separator is ';' and the files start with a UTF-8 BOM.
+    config:
+      meta:
+        external_location: >-
+          read_csv('{{ env_var("DATA_ROOT", "s3://" ~ env_var("BUCKET", "missing-bucket") ~ "/delinquance") }}/bronze/{name}.csv', delim = ';', header = true, all_varchar = true)
+    tables:
+      - name: delinquance_departements
+        description: One row per department, year and indicator (101 x 10 x 18 = 18,180 rows).
+      - name: delinquance_regions
+        description: One row per region, year and indicator (18 x 10 x 18 = 3,240 rows).

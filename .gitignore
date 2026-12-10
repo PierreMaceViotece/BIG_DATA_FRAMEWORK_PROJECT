@@ -8,3 +8,6 @@ data/
 *.parquet
 *.duckdb
 init.sql
+target/
+logs/
+dbt_packages/

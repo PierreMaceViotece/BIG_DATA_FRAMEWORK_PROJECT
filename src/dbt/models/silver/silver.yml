@@ -1,0 +1,29 @@
+models:
+  - name: stg_departements
+    description: Departmental base typed and cleaned, one row per department, year and indicator.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [code_departement, annee, indicateur]
+    columns:
+      - name: code_departement
+        data_tests: [not_null]
+      - name: annee
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+                quote: false
+      - name: indicateur
+        data_tests: [not_null]
+      - name: population
+        data_tests: [not_null]
+      - name: taux_pour_mille
+        description: Published rate per 1,000 inhabitants (dwellings for burglaries), NULL when not applicable.
+  - name: stg_regions
+    description: Regional base published by the SSMSI, typed.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [code_region, annee, indicateur]
