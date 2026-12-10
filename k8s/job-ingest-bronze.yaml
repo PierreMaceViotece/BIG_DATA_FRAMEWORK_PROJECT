@@ -1,0 +1,67 @@
+# Ingestion of the raw SSMSI files into the bronze layer.
+#
+# The Job downloads the two CSV files from data.gouv.fr inside the cluster, checks
+# them against the SHA-256 of the project snapshot and uploads them unchanged to
+# s3://<bucket>/delinquance/bronze/. The files are not passed in a ConfigMap as in
+# the S3 lab: a ConfigMap is limited to 1 MiB and the departmental file is 2 MB.
+#
+# Prerequisites (see README): the delinquance-s3-config ConfigMap and the
+# delinquance-s3-credentials Secret.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ingest-bronze
+  labels:
+    app: delinquance
+    layer: bronze
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: delinquance
+        layer: bronze
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ingest
+          image: amazon/aws-cli:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+              BASE="https://static.data.gouv.fr/resources/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales"
+              mkdir -p /tmp/raw
+              cd /tmp/raw
+              echo "$(date -u +%FT%TZ) download from data.gouv.fr"
+              curl -fsSL --retry 5 -o delinquance_departements.csv \
+                "$BASE/20260709-120038/donnee-dep-data.gouv-2025-geographie2026-produit-le2026-06-25.csv"
+              curl -fsSL --retry 5 -o delinquance_regions.csv \
+                "$BASE/20260709-120055/donnee-reg-data.gouv-2025-geographie2026-produit-le2026-06-25.csv"
+              echo "$(date -u +%FT%TZ) checksum verification"
+              printf '%s  %s\n' \
+                05fd70cbfe72f694826a8431630aa798071ab1f653b61fafbfc90a816b0122b1 delinquance_departements.csv \
+                c4eb0da46ca1e1a955ea8a8bcd1fb03e7ad956fdb0105508f58106db48150328 delinquance_regions.csv \
+                | sha256sum -c -
+              wc -c delinquance_departements.csv delinquance_regions.csv
+              echo "$(date -u +%FT%TZ) upload to s3://$BUCKET/delinquance/bronze/"
+              for file in delinquance_departements.csv delinquance_regions.csv; do
+                aws s3 cp "$file" "s3://$BUCKET/delinquance/bronze/$file"
+              done
+              aws s3 ls "s3://$BUCKET/delinquance/bronze/"
+              echo "$(date -u +%FT%TZ) done"
+          envFrom:
+            - configMapRef:
+                name: delinquance-s3-config
+            - secretRef:
+                name: delinquance-s3-credentials
+          # Small requests: the Job must fit in the quota of the Onyxia namespace,
+          # shared with the IDE service.
+          resources:
+            requests:
+              cpu: 50m
+              memory: 16Mi
+            limits:
+              cpu: 200m
+              memory: 200Mi
