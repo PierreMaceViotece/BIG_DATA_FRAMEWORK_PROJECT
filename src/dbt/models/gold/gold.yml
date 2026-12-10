@@ -1,0 +1,20 @@
+models:
+  - name: gold_departements_evolution
+    description: >
+      One row per department: violence rate per 1,000 inhabitants in 2016 and 2025 and its
+      evolution, by type of violence, compared with burglaries and vehicle thefts.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [code_departement]
+    columns:
+      - name: taux_violences_2016
+        data_tests: [not_null]
+      - name: taux_violences_2025
+        data_tests: [not_null]
+  - name: gold_concentration
+    description: Distribution of the evolution among departments, widespread or concentrated increase.
+  - name: gold_tendance_nationale
+    description: National rates per year.
+  - name: gold_verification_regions
+    description: Departments summed by region vs regional base published by the SSMSI.
