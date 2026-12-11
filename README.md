@@ -68,6 +68,10 @@ duckdb -init init.sql -c ".read src/sql/check_dep_vs_reg.sql"
 
 # 5. Independent verification: the Python csv module on the raw files vs the gold dataset
 uv run dataset-download && uv run verify-gold
+
+# 6. Measurements: CSV vs Parquet, DuckDB vs PySpark, dataset 100 times larger
+uv run benchmark
+/opt/python/bin/python src/delinquance/benchmark_spark.py
 ```
 
 Without S3, the models run on local files: copy the raw CSV to `<dir>/bronze/` and set `DATA_ROOT=<dir>` before
