@@ -65,6 +65,8 @@ duckdb -init init.sql -c ".read src/sql/check_dep_vs_reg.sql"
 
 # 4. Silver and gold with dbt-duckdb: Parquet files on S3 and 11 data tests
 (cd src/dbt && uv run dbt build)
+echo "SET VARIABLE gold = 's3://$BUCKET/delinquance/gold';" >> init.sql
+duckdb -init init.sql -c ".read src/sql/gold_results.sql"   # ranking, concentration, national trend
 
 # 5. Independent verification: the Python csv module on the raw files vs the gold dataset
 uv run dataset-download && uv run verify-gold
